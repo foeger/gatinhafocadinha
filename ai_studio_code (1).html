@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Rotina — Recomposição & Hipertrofia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface-soft: #faf9f6;
+      --ink: #172320;
+      --ink-muted: #5f6f6a;
+      --primary: #1b5e4f;
+      --primary-vivid: #10b981;
+      --primary-soft: #e6f4ef;
+      --primary-dark: #0f3d33;
+      --coral: #d96b43;
+      --coral-soft: #fdf0eb;
+      --amber: #b45309;
+      --amber-soft: #fef6e6;
+      --border: rgba(23, 35, 32, 0.08);
+      --shadow-sm: 0 2px 8px rgba(15, 35, 30, 0.04);
+      --shadow-md: 0 10px 30px -10px rgba(15, 35, 30, 0.09);
+      --shadow-lg: 0 20px 40px -12px rgba(10, 25, 22, 0.25);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding-bottom: 118px;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .ex-num, .timer-display {
+      font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* HERO HEADER */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(140deg, #0d1f1b 0%, #153b32 55%, #1d5447 100%);
+      color: #fff;
+      padding: 28px 0 30px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: -80px;
+      left: -40px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(217, 107, 67, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+
+    .hero-sub {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.76);
+      margin-top: 6px;
+    }
+
+    .hero-stats {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .hero-chip {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.09);
+      padding: 5px 11px;
+      border-radius: 10px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* NEXT WORKOUT ACTION BANNER */
+    .next-card {
+      position: relative;
+      z-index: 2;
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .next-info small {
+      display: block;
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .next-info strong {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.05rem;
+      color: #6ee7b7;
+      letter-spacing: 0.01em;
+    }
+
+    .go-next-btn {
+      border: none;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .go-next-btn:active { transform: scale(0.97); }
+
+    /* STICKY NAVIGATION */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(245, 243, 238, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-muted);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-family: "Outfit", sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(27, 94, 79, 0.45);
+    }
+
+    /* PANELS */
+    .panel {
+      display: none;
+      padding-top: 18px;
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .panel.active { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      letter-spacing: -0.01em;
+    }
+
+    .card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--primary);
+    }
+
+    .icon-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .pill.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .pill.coral {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .callout {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin: 12px 0;
+      color: #2b3a35;
+    }
+
+    .callout.warn {
+      border-left-color: var(--coral);
+      background: #fff9f6;
+    }
+
+    .callout.info {
+      border-left-color: var(--primary-vivid);
+      background: #f3fbf8;
+    }
+
+    .callout ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .callout li { margin-bottom: 4px; }
+
+    /* WORKOUT HEADER & PROGRESS */
+    .workout-intro {
+      background: linear-gradient(135deg, #ffffff 0%, #f4faf7 100%);
+      border: 1px solid rgba(27, 94, 79, 0.14);
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+      background: rgba(23, 35, 32, 0.04);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(23, 35, 32, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-vivid) 100%);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* EXERCISE CARDS */
+    .exercise-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .exercise-card.all-done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, #ffffff 0%, #f6fcf9 100%);
+    }
+
+    .exercise-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ex-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .ex-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #247865);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(27, 94, 79, 0.22);
+    }
+
+    .exercise-card.all-done .ex-num {
+      background: var(--primary-vivid);
+    }
+
+    .ex-name {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .ex-muscle {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .ex-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .exec-box {
+      font-size: 0.87rem;
+      color: #364540;
+      background: var(--surface-soft);
+      padding: 11px 13px;
+      border-radius: 12px;
+      margin: 8px 0;
+    }
+
+    .exec-box strong {
+      color: var(--ink);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .exec-box ul {
+      padding-left: 17px;
+      margin-top: 5px;
+    }
+
+    .exec-box li { margin-bottom: 4px; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-chip:active { transform: scale(0.97); }
+
+    .btn-chip.timer-btn {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: rgba(27, 94, 79, 0.16);
+    }
+
+    .btn-chip.alt-btn {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(180, 83, 9, 0.16);
+    }
+
+    .alt-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #fffaf0;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: #5c3a11;
+      animation: slideUp 0.2s ease;
+    }
+
+    .alt-box.open { display: block; }
+
+    /* SETS & LOAD TRACKER */
+    .tracker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(23, 35, 32, 0.12);
+    }
+
+    .sets-checks {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .set-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(23, 35, 32, 0.14);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .set-btn:active { transform: scale(0.95); }
+
+    .set-btn.done {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px -2px rgba(27, 94, 79, 0.35);
+    }
+
+    .load-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-soft);
+      padding: 4px 6px 4px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .load-input {
+      width: 72px;
+      padding: 6px 8px;
+      border: 1px solid rgba(23, 35, 32, 0.12);
+      background: #fff;
+      border-radius: 8px;
+      font-family: "Outfit", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+    }
+
+    .load-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 94, 79, 0.12);
+    }
+
+    /* FINISH BUTTON */
+    .finish-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, #247865 100%);
+      color: #fff;
+      font-family: "Outfit", sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px -6px rgba(27, 94, 79, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      margin-top: 6px;
+    }
+
+    .finish-btn:active { transform: scale(0.985); }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+      display: block;
+      margin: 12px auto 0;
+      padding: 4px 8px;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    /* FLOATING GLASS TIMER PILL */
+    .timer-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 790px;
+      background: rgba(13, 31, 27, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 11px 16px 13px;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .timer-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #6ee7b7);
+      transition: width 0.5s linear;
+    }
+
+    .timer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6ee7b7;
+      opacity: 0.4;
+    }
+
+    .timer-dot.active {
+      opacity: 1;
+      box-shadow: 0 0 10px #6ee7b7;
+      animation: pulseDot 1s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { transform: scale(0.9); opacity: 0.6; }
+      to { transform: scale(1.2); opacity: 1; }
+    }
+
+    .timer-display {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #6ee7b7;
+      min-width: 66px;
+      line-height: 1;
+    }
+
+    .timer-display.done {
+      color: #fbbf24;
+      animation: pulseDot 0.5s infinite alternate;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .t-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .t-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .t-btn.primary {
+      background: var(--primary-vivid);
+      color: #06281e;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0d1f1b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .hero h1 { font-size: 1.4rem; }
+      .timer-bar { padding: 10px 12px 12px; }
+      .timer-display { font-size: 1.25rem; }
+      .t-btn { padding: 6px 9px; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-top">
+      <div>
+        <span class="eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Recomposição & Hipertrofia
+        </span>
+        <h1>Minha Rotina Full Body A • B • C</h1>
+        <p class="hero-sub">Retorno inteligente, enxuto e pensado para academia compacta.</p>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <span class="hero-chip">Prioridade: Costas, Pernas & Glúteos</span>
+      <span class="hero-chip">4 exercícios / sessão</span>
+      <span class="hero-chip">~35–40 min</span>
+    </div>
+
+    <div class="next-card">
+      <div class="next-info">
+        <small id="lastDoneLabel">Nenhum treino registrado ainda</small>
+        <span>Próximo na fila: <strong id="nextWorkoutLabel">Treino A</strong></span>
+      </div>
+      <button id="goNextBtn" class="go-next-btn" onclick="goToNextWorkout()">
+        Abrir Treino A
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-wrap">
+  <nav class="tabs" aria-label="Navegação dos treinos">
+    <button class="tab-btn active" data-tab="overview">Estratégia</button>
+    <button class="tab-btn" data-tab="treinoA">Treino A</button>
+    <button class="tab-btn" data-tab="treinoB">Treino B</button>
+    <button class="tab-btn" data-tab="treinoC">Treino C</button>
+    <button class="tab-btn" data-tab="cardio">Esteira & Histórico</button>
+  </nav>
+</div>
+
+<main class="container">
+
+  <!-- ABA 1: ESTRATÉGIA -->
+  <section id="overview" class="panel active">
+    <div class="card">
+      <h2>
+        <span class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </span>
+        Por que essa divisão é ideal para você?
+      </h2>
+      <p style="font-size:0.91rem; color:#33413d;">
+        Como você está voltando após 1 ano e meio parada, prefere treinos objetivos (~4 exercícios), tem dias flexíveis e quer priorizar <strong>costas, pernas e glúteos</strong> sem concentrar exercícios cansativos de perna no mesmo dia, o <strong>Full Body Alternado (A • B • C)</strong> é a melhor estratégia.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Costas 3x/sem (prioridade)</span>
+        <span class="pill">Pernas & Glúteos 3x/sem</span>
+        <span class="pill coral">Zero exercícios de peito</span>
+        <span class="pill warn">Sem prancha ou abdominal tradicional</span>
+      </div>
+      <div class="callout info">
+        <strong>Como funciona a rotação flexível na semana (A → B → C → A):</strong>
+        <ul>
+          <li><strong>Foi 3x na semana (ex: Seg, Qua, Sex):</strong> Faz A, B e C.</li>
+          <li><strong>Faltou um dia e foi Qui e Sáb?</strong> Basta continuar de onde parou (faz B na quinta e C no sábado). Nada se perde!</li>
+          <li><strong>Conseguiu ir 4x na semana?</strong> Faz A, B, C e começa o A novamente.</li>
+          <li><strong>Precisou treinar 2 dias seguidos?</strong> Pode fazer! Os estímulos são alternados (ex: Treino A foca puxada vertical + agachamento; Treino B foca remada horizontal + posterior/stiff).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </span>
+        Retorno seguro e progressão de carga
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Repetições & Esforço</th>
+              <th>Como evoluir</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Semanas 1 e 2</strong><br><span style="font-size:0.78rem; color:var(--ink-muted);">Readaptação</span></td>
+              <td>12–15 reps moderadas.<br>Pare quando ainda conseguiria fazer <strong>3 reps</strong> (longe da falha).</td>
+              <td>Foque em aprender a postura e evitar dor muscular exagerada.</td>
+            </tr>
+            <tr>
+              <td><strong>Semana 3+</strong><br><span style="font-size:0.78rem; color:var(--ink-muted);">Progressão Dupla</span></td>
+              <td>Faixa alvo (ex: 10–12 reps).<br>Pare faltando <strong>1 a 2 reps</strong> para falhar.</td>
+              <td>Quando fechar <strong>12 reps limpas nas 3 séries</strong>, suba um pouco o peso na próxima sessão e volte para 10 reps.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn" style="margin-top:14px;">
+        <strong>Sobre o aparelho de empurrar sentado da academia:</strong><br>
+        Deixamos ele de fora por segurança, já que você ainda não confirmou se ele é um <em>supino sentado</em> (peito, que você não quer treinar) ou <em>desenvolvimento</em> (ombros). Antes de testá-lo um dia, confirme com o professor da sala. Com halteres seus ombros já ficam completos e sem fila!
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        Quando chamar o profissional da academia
+      </h2>
+      <p style="font-size:0.9rem; color:#33413d;">
+        Nos exercícios marcados com <span class="pill warn">Conferir c/ instrutor</span>, peça ao professor para observar apenas uma série sua nas primeiras semanas. Confirmar alinhamento de coluna e joelhos no início dá total segurança para progredir depois.
+      </p>
+    </div>
+  </section>
+
+  <!-- ABA 2: TREINO A -->
+  <section id="treinoA" class="panel">
+    <div class="card workout-intro">
+      <h2>Treino A — Costas (Largura) • Quadríceps/Glúteo • Ombros • Core</h2>
+      <div class="callout info" style="margin-bottom:0;">
+        <strong>Alternância anti-fila:</strong> O <strong>Agachamento Goblet (2)</strong> e a <strong>Elevação Lateral (3)</strong> usam apenas halteres no mesmo cantinho. Você pode intercalar 1 série de perna e 1 de ombro com 45s entre elas — sem espera e sem perder o lugar!
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>Progresso da sessão</span>
+          <span id="prog-text-A">0 de 12 séries (0%)</span>
+        </div>
+        <div class="progress-track"><div id="prog-bar-A" class="progress-fill"></div></div>
+      </div>
+    </div>
+    <div id="list-A"></div>
+    <button class="finish-btn" onclick="completeWorkout('A')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Concluir Treino A de hoje
+    </button>
+    <button class="reset-link" onclick="resetSessionChecks('A')">Desmarcar séries deste treino</button>
+  </section>
+
+  <!-- ABA 3: TREINO B -->
+  <section id="treinoB" class="panel">
+    <div class="card workout-intro">
+      <h2>Treino B — Costas (Espessura) • Posterior/Glúteo • Quadríceps • Tríceps</h2>
+      <div class="callout info" style="margin-bottom:0;">
+        <strong>Alternância anti-fila:</strong> Metade do treino (<strong>Remada com Barra + Stiff com Halteres</strong>) é feita no seu cantinho com peso livre, zero máquinas! Depois você parte para a Extensora e finaliza Tríceps (na polia ou com halter).
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>Progresso da sessão</span>
+          <span id="prog-text-B">0 de 12 séries (0%)</span>
+        </div>
+        <div class="progress-track"><div id="prog-bar-B" class="progress-fill"></div></div>
+      </div>
+    </div>
+    <div id="list-B"></div>
+    <button class="finish-btn" onclick="completeWorkout('B')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Concluir Treino B de hoje
+    </button>
+    <button class="reset-link" onclick="resetSessionChecks('B')">Desmarcar séries deste treino</button>
+  </section>
+
+  <!-- ABA 4: TREINO C -->
+  <section id="treinoC" class="panel">
+    <div class="card workout-intro">
+      <h2>Treino C — Costas (Unilateral) • Glúteo/Pernas • Ombros • Bíceps</h2>
+      <div class="callout info" style="margin-bottom:0;">
+        <strong>Alternância anti-fila:</strong> O Treino C inteiro pode ser feito em <strong>1 metro quadrado apenas com halteres</strong>! Zero fila de aparelho. Você pode alternar Desenvolvimento (3) com Rosca Bíceps (4) descansando 45–60s entre eles.
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>Progresso da sessão</span>
+          <span id="prog-text-C">0 de 12 séries (0%)</span>
+        </div>
+        <div class="progress-track"><div id="prog-bar-C" class="progress-fill"></div></div>
+      </div>
+    </div>
+    <div id="list-C"></div>
+    <div class="card" style="background:var(--surface-soft);">
+      <h3 style="margin-top:0;">Bônus opcional de Core (2–3 min se tiver energia)</h3>
+      <p style="font-size:0.87rem; color:#33413d;">
+        <strong>Dead Bug (Inseto Morto) — 2 séries × 8 reps lentas cada lado:</strong> Deitada de costas com a cabeça relaxada no colchonete, joelhos a 90° e braços para o teto. Estenda lentamente 1 perna e o braço oposto mantendo a lombar encostada no chão. Totalmente seguro para coluna e pescoço.
+      </p>
+    </div>
+    <button class="finish-btn" onclick="completeWorkout('C')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Concluir Treino C de hoje
+    </button>
+    <button class="reset-link" onclick="resetSessionChecks('C')">Desmarcar séries deste treino</button>
+  </section>
+
+  <!-- ABA 5: ESTEIRA & HISTÓRICO -->
+  <section id="cardio" class="panel">
+    <div class="card">
+      <h2>
+        <span class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </span>
+        Como combinar Esteira + Musculação
+      </h2>
+      <p style="font-size:0.9rem; color:#33413d;">
+        Para melhorar definição e ganhar massa magra sem roubar energia das cargas de pernas e costas, organize a esteira assim:
+      </p>
+
+      <h3>Opção 1 — No mesmo dia (Após a musculação)</h3>
+      <div class="callout" style="margin-top:6px;">
+        Faça <strong>15 a 20 minutos</strong> de caminhada firme ou inclinada (ou trote leve) <strong>depois</strong> dos pesos. Como o treino de força dura ~35 min, você fecha tudo em ~55 minutos sem chegar cansada nos exercícios de pernas.
+      </div>
+
+      <h3>Opção 2 — Em dias alternados (Melhor recuperação)</h3>
+      <div class="callout" style="margin-top:6px;">
+        Faça <strong>25 a 35 minutos</strong> em ritmo moderado (onde ainda consegue falar frases curtas). Evite subidas muito íngremes ou corridas exaustivas na véspera se sentir que as pernas estão pesadas para o Stiff, Goblet ou Afundo.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        Histórico de Treinos Concluídos
+      </h2>
+      <div id="historyList" style="font-size:0.88rem; color:var(--ink-muted);">
+        Você ainda não marcou nenhum treino como concluído.
+      </div>
+      <button class="reset-link" onclick="clearHistory()">Limpar histórico de treinos</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- CRONÔMETRO FLUTUANTE -->
+<div class="timer-bar" role="region" aria-label="Cronômetro de descanso">
+  <div class="timer-inner">
+    <div class="timer-left">
+      <span id="timerDot" class="timer-dot"></span>
+      <div>
+        <div style="font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:rgba(255,255,255,0.6);">Descanso</div>
+        <div id="timerDisplay" class="timer-display">01:30</div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="t-btn" onclick="startTimer(60)">60s</button>
+      <button class="t-btn" onclick="startTimer(90)">90s</button>
+      <button class="t-btn" onclick="startTimer(120)">2:00</button>
+      <button class="t-btn primary" id="toggleTimerBtn" onclick="toggleTimer()">Iniciar</button>
+      <button class="t-btn" onclick="resetTimer()">Zerar</button>
+    </div>
+  </div>
+  <div id="timerProgress" class="timer-progress" style="width:100%;"></div>
+</div>
+
+<script>
+  const WORKOUTS = {
+    A: [
+      {
+        id: "A1",
+        name: "Puxada Frontal Aberta na Polia",
+        muscle: "Costas — Largura / Dorsais",
+        sets: 3,
+        reps: "10–12 reps",
+        rest: 90,
+        instructorCheck: false,
+        steps: [
+          "Ajuste o apoio de coxas para ficar firme. Segure a barra com pegada aberta (um pouco mais larga que os ombros).",
+          "Incline o tronco bem levemente para trás, estufe o peito e puxe a barra em direção à parte alta do peito/clavícula.",
+          "Pense em levar os cotovelos para baixo e para os bolsos, sem balançar o corpo."
+        ],
+        alternative: "<strong>Se o puxador alto estiver ocupado:</strong> Prenda um elástico forte no alto (ou faça ajoelhada segurando as pontas) simulando a puxada aberta, ou faça <em>Pullover com 1 halter</em> deitada no banco."
+      },
+      {
+        id: "A2",
+        name: "Agachamento Goblet com Halter",
+        muscle: "Pernas e Glúteos — Quadríceps + Glúteo",
+        sets: 3,
+        reps: "10–12 reps",
+        rest: 90,
+        instructorCheck: true,
+        steps: [
+          "Segure 1 halter na vertical encostado na frente do peito, cotovelos apontados para baixo.",
+          "Pés na largura dos ombros ou levemente mais abertos, pontas sutilmente para fora.",
+          "Desça jogando o quadril para trás e para baixo sem arredondar a lombar e suba empurrando o chão com o pé inteiro."
+        ],
+        alternative: "<strong>Sem halter livre:</strong> Agachamento com o peso do corpo usando um elástico circular acima dos joelhos para aumentar a ativação de glúteos na subida."
+      },
+      {
+        id: "A3",
+        name: "Elevação Lateral com Halteres",
+        muscle: "Ombros — Lateral e definição dos braços",
+        sets: 3,
+        reps: "12–15 reps",
+        rest: 60,
+        instructorCheck: false,
+        steps: [
+          "Em pé, segure um halter em cada mão ao lado do corpo, cotovelos suavemente destravados.",
+          "Eleve os braços para os lados até a altura dos ombros (sem encolher os ombros perto das orelhas).",
+          "Desça devagar controlando o peso por cerca de 2 segundos."
+        ],
+        alternative: "<strong>Se os halteres leves estiverem ocupados:</strong> Pise no meio de um elástico e faça a elevação lateral (um braço de cada vez, se precisar ajustar a tensão)."
+      },
+      {
+        id: "A4",
+        name: "Pallof Press em Pé (Polia ou Elástico)",
+        muscle: "Abdômen / Core profundo — Zero impacto lombar",
+        sets: 3,
+        reps: "10–12 reps / lado",
+        rest: 60,
+        instructorCheck: false,
+        steps: [
+          "Ajuste a polia ou elástico na altura do peito, fique de lado para o apoio e segure no centro do peito com as duas mãos.",
+          "Trave o abdômen e empurre as mãos retas para frente sem deixar o tronco girar.",
+          "Segure 2 segundos estendido e volte devagar. Faça os dois lados."
+        ],
+        alternative: "<strong>Se a polia estiver cheia:</strong> Prenda um elástico em qualquer pilar/espaldar para o mesmo movimento, ou faça o <em>Dead Bug (Inseto Morto)</em> no colchonete."
+      }
+    ],
+    B: [
+      {
+        id: "B1",
+        name: "Remada Curvada com Barra",
+        muscle: "Costas — Espessura e Postura",
+        sets: 3,
+        reps: "10–12 reps",
+        rest: 90,
+        instructorCheck: true,
+        steps: [
+          "No seu cantinho com a barra, segure com as mãos um pouco mais abertas que os ombros.",
+          "Destrave os joelhos e incline o tronco empurrando o quadril para trás — mantenha as costas totalmente retas.",
+          "Puxe a barra na direção do umbigo fechando as escápulas e controle a descida."
+        ],
+        alternative: "<strong>Se não houver barra livre:</strong> Faça a mesma remada curvada segurando dois halteres (um em cada mão), mantendo a coluna firme."
+      },
+      {
+        id: "B2",
+        name: "Stiff (RDL) com Halteres",
+        muscle: "Posterior de Coxa e Glúteos — Substitui cadeira flexora",
+        sets: 3,
+        reps: "10–12 reps",
+        rest: 90,
+        instructorCheck: true,
+        steps: [
+          "Em pé, halteres na frente das coxas e joelhos levemente flexionados (ângulo fixo).",
+          "Empurre o quadril para trás deslizando os halteres rente às pernas, peito aberto e coluna neutra.",
+          "Desça até sentir alongar bem atrás da coxa e suba contraindo os glúteos."
+        ],
+        alternative: "<strong>Sem halteres:</strong> Prenda o elástico no tornozelo e em um apoio baixo à frente para fazer <em>flexão de joelho em pé</em> (puxando o calcanhar na direção do glúteo)."
+      },
+      {
+        id: "B3",
+        name: "Cadeira Extensora",
+        muscle: "Pernas — Quadríceps isolado (baixo cansaço)",
+        sets: 3,
+        reps: "12–15 reps",
+        rest: 60,
+        instructorCheck: false,
+        steps: [
+          "Ajuste o encosto para a dobra do joelho apoiar na borda do banco e o rolo ficar acima do tornozelo.",
+          "Estenda os joelhos, segure 1 segundo lá em cima contraindo a coxa e desça devagar."
+        ],
+        alternative: "<strong>Se a extensora estiver ocupada:</strong> Faça 3 séries de 30–40s de <em>Agachamento Isométrico na Parede (Wall Sit)</em> com joelhos a ~90°."
+      },
+      {
+        id: "B4",
+        name: "Tríceps na Polia (Corda ou Barra)",
+        muscle: "Braços — Tríceps",
+        sets: 3,
+        reps: "12–15 reps",
+        rest: 60,
+        instructorCheck: false,
+        steps: [
+          "Cole os cotovelos ao lado das costelas (eles funcionam como dobradiças e não saem do lugar).",
+          "Empurre para baixo até estender totalmente os braços e retorne devagar até o peito."
+        ],
+        alternative: "<strong>Se a polia estiver cheia:</strong> Faça <em>Tríceps Francês com 1 halter</em>: segure um halter acima da cabeça com as duas mãos, flexione apenas os cotovelos atrás da nuca e estenda para cima."
+      }
+    ],
+    C: [
+      {
+        id: "C1",
+        name: "Remada Unilateral \"Serrote\" com Halter",
+        muscle: "Costas — Dorsais e simetria",
+        sets: 3,
+        reps: "10–12 reps / lado",
+        rest: 60,
+        instructorCheck: false,
+        steps: [
+          "Apoie uma mão e um joelho no banco (ou mão livre apoiada na parede/rack, coluna reta).",
+          "Puxe o halter na direção da linha do quadril, mantendo o cotovelo rente ao corpo.",
+          "Alongue o braço embaixo sem girar o tronco e complete um lado antes de trocar."
+        ],
+        alternative: "<strong>Variação com elástico:</strong> Sentada no chão com pernas estendidas, passe o elástico nos pés e faça a remada puxando na direção da cintura."
+      },
+      {
+        id: "C2",
+        name: "Afundo Estático com Halteres",
+        muscle: "Glúteos e Pernas — Unilateral livre",
+        sets: 3,
+        reps: "10–12 reps / perna",
+        rest: 90,
+        instructorCheck: true,
+        steps: [
+          "Dê um passo à frente e mantenha os pés parados na base. Se precisar de equilíbrio, segure em um apoio sem peso no início.",
+          "Desça dobrando os dois joelhos como um elevador, inclinando o tronco só um pouquinho à frente.",
+          "Suba empurrando o chão pelo calcanhar da frente. Termine um lado e troque."
+        ],
+        alternative: "<strong>Para variar ou poupar joelhos:</strong> Faça <em>Extensão de quadril em pé (Coice)</em> na polia baixa ou com elástico apoiada na parede, mantendo abdômen firme."
+      },
+      {
+        id: "C3",
+        name: "Desenvolvimento com Halteres",
+        muscle: "Ombros — Força e contorno (+ tríceps indireto)",
+        sets: 3,
+        reps: "10–12 reps",
+        rest: 75,
+        instructorCheck: false,
+        steps: [
+          "Segure um halter em cada mão na altura dos ombros, cotovelos levemente à frente do tronco.",
+          "Empurre os halteres para cima sem arquear a lombar (abdômen firme).",
+          "Desça devagar até a altura dos ombros/orelhas."
+        ],
+        alternative: "<strong>Sem halteres livres:</strong> Pise no meio de um elástico com os dois pés e empurre as pontas para cima a partir dos ombros."
+      },
+      {
+        id: "C4",
+        name: "Rosca Direta ou Alternada com Halteres",
+        muscle: "Braços — Bíceps",
+        sets: 3,
+        reps: "10–12 reps",
+        rest: 60,
+        instructorCheck: false,
+        steps: [
+          "Em pé, cotovelos parados ao lado do corpo.",
+          "Flexione os braços trazendo os halteres até perto dos ombros (sem usar impulso das costas).",
+          "Desça controlando o peso até estender quase por completo."
+        ],
+        alternative: "<strong>Sem halteres livres:</strong> Pise no elástico para fazer a rosca bíceps normalmente ou utilize a polia baixa."
+      }
+    ]
+  };
+
+  const storage = {
+    get(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+  };
+
+  let state = storage.get("treino_app_state_v1", {
+    loads: {},
+    checks: {},
+    history: []
+  });
+
+  function saveState() {
+    storage.set("treino_app_state_v1", state);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  function updateWorkoutProgress(letter) {
+    const list = WORKOUTS[letter];
+    let totalSets = 0;
+    let doneSets = 0;
+    list.forEach(ex => {
+      totalSets += ex.sets;
+      doneSets += (state.checks[ex.id] || []).length;
+    });
+    const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+    const textEl = document.getElementById(`prog-text-${letter}`);
+    const barEl = document.getElementById(`prog-bar-${letter}`);
+    if (textEl) textEl.textContent = `${doneSets} de ${totalSets} séries (${pct}%)`;
+    if (barEl) barEl.style.width = `${pct}%`;
+  }
+
+  function renderWorkouts() {
+    ["A", "B", "C"].forEach(letter => {
+      const container = document.getElementById(`list-${letter}`);
+      container.innerHTML = "";
+      WORKOUTS[letter].forEach((ex, idx) => {
+        const savedLoad = state.loads[ex.id] || "";
+        const savedChecks = state.checks[ex.id] || [];
+        const allDone = savedChecks.length >= ex.sets;
+
+        const card = document.createElement("div");
+        card.className = `exercise-card ${allDone ? "all-done" : ""}`;
+        card.id = `card-${ex.id}`;
+
+        let setsHtml = "";
+        for (let s = 1; s <= ex.sets; s++) {
+          const isDone = savedChecks.includes(s);
+          setsHtml += `
+            <button class="set-btn ${isDone ? "done" : ""}" onclick="toggleSet('${letter}', '${ex.id}', ${s})">
+              ${isDone ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+              Série ${s}
+            </button>`;
+        }
+
+        const stepsList = ex.steps.map(st => `<li>${st}</li>`).join("");
+
+        card.innerHTML = `
+          <div class="exercise-top">
+            <div class="ex-title-group">
+              <span class="ex-num">0${idx + 1}</span>
+              <div>
+                <div class="ex-name">${ex.name}</div>
+                <div class="ex-muscle">${ex.muscle}</div>
+              </div>
+            </div>
+            ${ex.instructorCheck ? `<span class="pill warn">Conferir c/ instrutor</span>` : ""}
+          </div>
+
+          <div class="ex-specs">
+            <span class="spec-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              ${ex.sets} séries × ${ex.reps}
+            </span>
+            <span class="spec-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Descanso: ${ex.rest}s
+            </span>
+          </div>
+
+          <div class="exec-box">
+            <strong>Execução simples</strong>
+            <ul>${stepsList}</ul>
+          </div>
+
+          <div class="action-row">
+            <button class="btn-chip timer-btn" onclick="startTimer(${ex.rest})">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Iniciar ${ex.rest}s
+            </button>
+            <button class="btn-chip alt-btn" onclick="toggleAlt('alt-${ex.id}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              Aparelho ocupado? Ver alternativa
+            </button>
+          </div>
+
+          <div id="alt-${ex.id}" class="alt-box">${ex.alternative}</div>
+
+          <div class="tracker-row">
+            <div class="sets-checks">${setsHtml}</div>
+            <label class="load-wrap" for="load-${ex.id}">
+              Carga
+              <input id="load-${ex.id}" class="load-input" type="text" placeholder="ex: 8kg" value="${savedLoad}" onchange="updateLoad('${ex.id}', this.value)" />
+            </label>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      updateWorkoutProgress(letter);
+    });
+  }
+
+  function toggleSet(letter, exId, setNum) {
+    if (!state.checks[exId]) state.checks[exId] = [];
+    const idx = state.checks[exId].indexOf(setNum);
+    if (idx > -1) {
+      state.checks[exId].splice(idx, 1);
+    } else {
+      state.checks[exId].push(setNum);
+    }
+    saveState();
+    renderWorkouts();
+  }
+
+  function updateLoad(exId, val) {
+    state.loads[exId] = val.trim();
+    saveState();
+    showToast("Carga salva!");
+  }
+
+  function toggleAlt(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("open");
+  }
+
+  function resetSessionChecks(letter) {
+    WORKOUTS[letter].forEach(ex => {
+      state.checks[ex.id] = [];
+    });
+    saveState();
+    renderWorkouts();
+    showToast(`Marcações do Treino ${letter} limpas.`);
+  }
+
+  function completeWorkout(letter) {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+    state.history.unshift({
+      workout: letter,
+      date: `${dateStr} às ${timeStr}`
+    });
+    if (state.history.length > 30) state.history.pop();
+
+    WORKOUTS[letter].forEach(ex => {
+      state.checks[ex.id] = [];
+    });
+
+    saveState();
+    renderWorkouts();
+    updateRotationBanner();
+    renderHistory();
+
+    const nextMap = { A: "B", B: "C", C: "A" };
+    showToast(`Treino ${letter} concluído! Próximo da fila: Treino ${nextMap[letter]}.`);
+  }
+
+  function getNextWorkoutLetter() {
+    if (state.history.length === 0) return "A";
+    const nextMap = { A: "B", B: "C", C: "A" };
+    return nextMap[state.history[0].workout] || "A";
+  }
+
+  function updateRotationBanner() {
+    const nextLabel = document.getElementById("nextWorkoutLabel");
+    const lastLabel = document.getElementById("lastDoneLabel");
+    const goBtn = document.getElementById("goNextBtn");
+    const nextLetter = getNextWorkoutLetter();
+
+    nextLabel.textContent = `Treino ${nextLetter}`;
+    goBtn.innerHTML = `Abrir Treino ${nextLetter} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+
+    if (state.history.length === 0) {
+      lastLabel.textContent = "Nenhum treino registrado ainda";
+    } else {
+      const last = state.history[0];
+      lastLabel.textContent = `Último: Treino ${last.workout} (${last.date})`;
+    }
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".panel").forEach(p => {
+      p.classList.toggle("active", p.id === tabId);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goToNextWorkout() {
+    switchTab(`treino${getNextWorkoutLetter()}`);
+  }
+
+  function renderHistory() {
+    const el = document.getElementById("historyList");
+    if (state.history.length === 0) {
+      el.innerHTML = "Você ainda não marcou nenhum treino como concluído.";
+      return;
+    }
+    el.innerHTML = state.history.map(item => `
+      <div class="history-item">
+        <strong style="color:var(--primary-dark);">Treino ${item.workout} concluído</strong>
+        <span style="color:var(--ink-muted); font-size:0.82rem;">${item.date}</span>
+      </div>
+    `).join("");
+  }
+
+  function clearHistory() {
+    if (confirm("Deseja limpar todo o histórico de treinos?")) {
+      state.history = [];
+      saveState();
+      updateRotationBanner();
+      renderHistory();
+      showToast("Histórico limpo.");
+    }
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // REST TIMER
+  let totalDuration = 90;
+  let timerSeconds = 90;
+  let timerInterval = null;
+  let isRunning = false;
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function updateTimerUI() {
+    const display = document.getElementById("timerDisplay");
+    const btn = document.getElementById("toggleTimerBtn");
+    const dot = document.getElementById("timerDot");
+    const bar = document.getElementById("timerProgress");
+
+    display.textContent = formatTime(timerSeconds);
+    btn.textContent = isRunning ? "Pausar" : "Iniciar";
+    dot.classList.toggle("active", isRunning);
+    const pct = totalDuration > 0 ? (timerSeconds / totalDuration) * 100 : 0;
+    bar.style.width = `${pct}%`;
+  }
+
+  function playChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      [660, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.16);
+        osc.stop(ctx.currentTime + i * 0.16 + 0.36);
+      });
+    } catch {}
+  }
+
+  function startTimer(seconds) {
+    clearInterval(timerInterval);
+    totalDuration = seconds;
+    timerSeconds = seconds;
+    isRunning = true;
+    document.getElementById("timerDisplay").classList.remove("done");
+    updateTimerUI();
+    runInterval();
+  }
+
+  function toggleTimer() {
+    if (isRunning) {
+      clearInterval(timerInterval);
+      isRunning = false;
+      updateTimerUI();
+    } else {
+      if (timerSeconds <= 0) {
+        totalDuration = 90;
+        timerSeconds = 90;
+      }
+      isRunning = true;
+      document.getElementById("timerDisplay").classList.remove("done");
+      updateTimerUI();
+      runInterval();
+    }
+  }
+
+  function runInterval() {
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        updateTimerUI();
+      } else {
+        clearInterval(timerInterval);
+        isRunning = false;
+        document.getElementById("timerDisplay").classList.add("done");
+        updateTimerUI();
+        playChime();
+        showToast("Descanso finalizado! Hora da próxima série.");
+      }
+    }, 1000);
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    totalDuration = 90;
+    timerSeconds = 90;
+    document.getElementById("timerDisplay").classList.remove("done");
+    updateTimerUI();
+  }
+
+  // Init
+  renderWorkouts();
+  updateRotationBanner();
+  renderHistory();
+  updateTimerUI();
+</script>
+</body>
+</html>
